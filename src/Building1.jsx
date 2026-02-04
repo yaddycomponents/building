@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 
-function Building1({ mainPowerOn }) {
+export function Building1({ mainPowerOn }) {
   return (
     <div className={`building ${!mainPowerOn ? 'no-power' : ''}`}>
       <div className="building-header">
