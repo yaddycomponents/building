@@ -1,27 +1,40 @@
 import { useState, useRef } from 'react'
 
-function Building3({ mainPowerOn }) {
+function Building3({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
+  // Power reaches this building's rooms only if the main breaker
+  // AND this building's own breaker are both on.
+  const powerOn = mainPowerOn && buildingPowerOn
+
   return (
-    <div className={`building ${!mainPowerOn ? 'no-power' : ''}`}>
+    <div className={`building ${!powerOn ? 'no-power' : ''}`}>
       <div className="building-header">
-        <h2>🏢 Building 3</h2>
+        <h2>Mos Eisley Cantina</h2>
         <p style={{ fontSize: '12px', opacity: 0.8 }}>
-          {mainPowerOn ? '✓ Power Available' : '✗ No Power'}
+          {powerOn ? 'Power Available' : 'No Power'}
         </p>
         <p style={{ fontSize: '11px', opacity: 0.9, marginTop: '6px', color: '#8b5cf6' }}>
           <span style={{ fontWeight: '700' }}>^</span> = Direct DOM Access (useRef)
         </p>
+        <button
+          type="button"
+          className={`building-breaker ${buildingPowerOn ? 'on' : ''}`}
+          onClick={onToggleBuilding}
+          aria-pressed={buildingPowerOn}
+        >
+          <span className="building-breaker-track"><span className="building-breaker-knob" /></span>
+          B3 breaker {buildingPowerOn ? 'ON' : 'OFF'}
+        </button>
       </div>
 
-      {!mainPowerOn && (
-        <div className="no-power-warning">
-          ⚠️ MAIN POWER OFF - All floors disabled
-        </div>
-      )}
+      {!mainPowerOn ? (
+        <div className="no-power-warning">MAIN POWER OFF - All buildings disabled</div>
+      ) : !buildingPowerOn ? (
+        <div className="no-power-warning">B3 BREAKER OFF - Only this building is dark</div>
+      ) : null}
 
-      <Floor1_Building3 mainPowerOn={mainPowerOn} />
-      <Floor2_Building3 mainPowerOn={mainPowerOn} />
-      <Floor3_Building3 mainPowerOn={mainPowerOn} />
+      <Floor1_Building3 mainPowerOn={powerOn} />
+      <Floor2_Building3 mainPowerOn={powerOn} />
+      <Floor3_Building3 mainPowerOn={powerOn} />
     </div>
   )
 }
@@ -114,7 +127,7 @@ function Room1A_Floor1_Building3({ mainPowerOn }) {
           fontWeight: '600'
         }}
       >
-        📏 Measure Bulb
+        Measure Bulb
       </button>
       {size && (
         <div style={{
@@ -132,7 +145,7 @@ function Room1A_Floor1_Building3({ mainPowerOn }) {
         </div>
       )}
       <div style={{ fontSize: '9px', color: '#8b5cf6', marginTop: '6px', fontWeight: '600' }}>
-        💡 ref.current.getBoundingClientRect()
+        ref.current.getBoundingClientRect()
       </div>
     </div>
   )
@@ -147,7 +160,7 @@ function Room1B_Floor1_Building3({ mainPowerOn }) {
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
       </button>
-      <div className="room-status">{lightOn && mainPowerOn ? '✓ Light ON' : '○ Light OFF'}</div>
+      <div className="room-status">{lightOn && mainPowerOn ? 'Light ON' : 'Light OFF'}</div>
     </div>
   )
 }
@@ -161,7 +174,7 @@ function Room1C_Floor1_Building3({ mainPowerOn }) {
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
       </button>
-      <div className="room-status">{lightOn && mainPowerOn ? '✓ Light ON' : '○ Light OFF'}</div>
+      <div className="room-status">{lightOn && mainPowerOn ? 'Light ON' : 'Light OFF'}</div>
     </div>
   )
 }
@@ -175,7 +188,7 @@ function Room2A_Floor2_Building3({ mainPowerOn }) {
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
       </button>
-      <div className="room-status">{lightOn && mainPowerOn ? '✓ Light ON' : '○ Light OFF'}</div>
+      <div className="room-status">{lightOn && mainPowerOn ? 'Light ON' : 'Light OFF'}</div>
     </div>
   )
 }
@@ -224,7 +237,7 @@ function Room2B_Floor2_Building3({ mainPowerOn }) {
             }}
             disabled={!mainPowerOn}
           >
-            🟡
+            
           </button>
           <button
             onClick={() => changeColorDirectly('#ef4444', '#fff')}
@@ -238,7 +251,7 @@ function Room2B_Floor2_Building3({ mainPowerOn }) {
             }}
             disabled={!mainPowerOn}
           >
-            🔴
+            
           </button>
           <button
             onClick={() => changeColorDirectly('#3b82f6', '#fff')}
@@ -252,27 +265,72 @@ function Room2B_Floor2_Building3({ mainPowerOn }) {
             }}
             disabled={!mainPowerOn}
           >
-            🔵
+            
           </button>
         </div>
       )}
       <div style={{ fontSize: '9px', color: '#8b5cf6', fontWeight: '600' }}>
-        💡 ref.current.style.background = color
+        ref.current.style.background = color
+      </div>
+      {/* The wrong way, on purpose: React never hears about this colour,
+          so turning the light (or the main breaker) off leaves it painted. */}
+      <div style={{ fontSize: '9px', color: '#f0817a', fontWeight: '600', marginTop: '4px' }}>
+        Wrong way: pick a colour, turn it OFF, the colour stays
       </div>
     </div>
   )
 }
 
+// The fix for Room 2B: the colour is state, so it is computed together with
+// lightOn and mainPowerOn, and disappears when either one is off.
 function Room2C_Floor2_Building3({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
+  const [color, setColor] = useState(null)
+
+  const showColor = lightOn && mainPowerOn && color
+
   return (
     <div className="room">
       <div className="room-header">Room 2C</div>
-      <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
-      <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
-        {lightOn ? 'Turn OFF' : 'Turn ON'}
+      <div
+        className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}
+        style={showColor ? { background: color } : undefined}
+      >
+        LIGHT
+      </div>
+      <button
+        className="room-button"
+        onClick={() => setLightOn(!lightOn)}
+        disabled={!mainPowerOn}
+        style={{ fontSize: '12px', padding: '8px', marginBottom: '6px' }}
+      >
+        Turn {lightOn ? 'OFF' : 'ON'}
       </button>
-      <div className="room-status">{lightOn && mainPowerOn ? '✓ Light ON' : '○ Light OFF'}</div>
+      {lightOn && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '4px', marginBottom: '6px' }}>
+          {['#fbbf24', '#ef4444', '#3b82f6'].map((swatch) => (
+            <button
+              key={swatch}
+              aria-label={`Colour ${swatch}`}
+              onClick={() => setColor(swatch)}
+              disabled={!mainPowerOn}
+              style={{
+                padding: '8px',
+                background: swatch,
+                border: 'none',
+                borderRadius: '6px',
+                cursor: 'pointer'
+              }}
+            />
+          ))}
+        </div>
+      )}
+      <div style={{ fontSize: '9px', color: '#8b5cf6', fontWeight: '600' }}>
+        {'style={{ background: color }}'}
+      </div>
+      <div style={{ fontSize: '9px', color: '#34d399', fontWeight: '600', marginTop: '4px' }}>
+        Right way: colour is state, so OFF clears it
+      </div>
     </div>
   )
 }
@@ -286,7 +344,7 @@ function Room3A_Floor3_Building3({ mainPowerOn }) {
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
       </button>
-      <div className="room-status">{lightOn && mainPowerOn ? '✓ Light ON' : '○ Light OFF'}</div>
+      <div className="room-status">{lightOn && mainPowerOn ? 'Light ON' : 'Light OFF'}</div>
     </div>
   )
 }
@@ -300,7 +358,7 @@ function Room3B_Floor3_Building3({ mainPowerOn }) {
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
       </button>
-      <div className="room-status">{lightOn && mainPowerOn ? '✓ Light ON' : '○ Light OFF'}</div>
+      <div className="room-status">{lightOn && mainPowerOn ? 'Light ON' : 'Light OFF'}</div>
     </div>
   )
 }
@@ -349,13 +407,13 @@ function Room3C_Floor3_Building3({ mainPowerOn }) {
           fontWeight: '600'
         }}
       >
-        📍 Scroll Here
+        Scroll Here
       </button>
       <div style={{ fontSize: '9px', color: '#8b5cf6', marginTop: '6px', fontWeight: '600' }}>
-        💡 ref.current.scrollIntoView()
+        ref.current.scrollIntoView()
       </div>
       <div className="room-status" style={{ fontSize: '11px' }}>
-        {lightOn && mainPowerOn ? '✓ Light ON' : '○ Light OFF'}
+        {lightOn && mainPowerOn ? 'Light ON' : 'Light OFF'}
       </div>
     </div>
   )
