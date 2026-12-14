@@ -1,4 +1,7 @@
 import { useState, useRef } from 'react'
+import useMixtape from './hooks/useMixtape'
+import useGrootVoice from './hooks/useGrootVoice'
+import Sparks from './Sparks'
 
 function Building3({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
   // Power reaches this building's rooms only if the main breaker
@@ -8,12 +11,15 @@ function Building3({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
   return (
     <div className={`building ${!powerOn ? 'no-power' : ''}`}>
       <div className="building-header">
-        <h2>Mos Eisley Cantina</h2>
+        <h2>Cosmic Avengers</h2>
         <p style={{ fontSize: '12px', opacity: 0.8 }}>
           {powerOn ? 'Power Available' : 'No Power'}
         </p>
         <p style={{ fontSize: '11px', opacity: 0.9, marginTop: '6px', color: '#8b5cf6' }}>
           <span style={{ fontWeight: '700' }}>^</span> = Direct DOM Access (useRef)
+        </p>
+        <p style={{ fontSize: '11px', opacity: 0.9, marginTop: '2px', color: '#f0a35e' }}>
+          <span style={{ fontWeight: '700' }}>~</span> = Custom hook (sound)
         </p>
         <button
           type="button"
@@ -21,15 +27,16 @@ function Building3({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
           onClick={onToggleBuilding}
           aria-pressed={buildingPowerOn}
         >
+          <Sparks key={String(buildingPowerOn)} />
           <span className="building-breaker-track"><span className="building-breaker-knob" /></span>
-          B3 breaker {buildingPowerOn ? 'ON' : 'OFF'}
+          Section breaker {buildingPowerOn ? 'ON' : 'OFF'}
         </button>
       </div>
 
       {!mainPowerOn ? (
-        <div className="no-power-warning">MAIN POWER OFF - All buildings disabled</div>
+        <div className="no-power-warning">MAIN POWER OFF - The whole tower is dark</div>
       ) : !buildingPowerOn ? (
-        <div className="no-power-warning">B3 BREAKER OFF - Only this building is dark</div>
+        <div className="no-power-warning">SECTION BREAKER OFF - Only Cosmic Avengers is dark</div>
       ) : null}
 
       <Floor1_Building3 mainPowerOn={powerOn} />
@@ -42,7 +49,7 @@ function Building3({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
 function Floor1_Building3({ mainPowerOn }) {
   return (
     <div className={`floor ${!mainPowerOn ? 'no-power' : ''}`}>
-      <div className="floor-header">Floor 1 - Building 3</div>
+      <div className="floor-header">Level 1</div>
       <div className="rooms-container">
         <Room1A_Floor1_Building3 mainPowerOn={mainPowerOn} />
         <Room1B_Floor1_Building3 mainPowerOn={mainPowerOn} />
@@ -55,7 +62,7 @@ function Floor1_Building3({ mainPowerOn }) {
 function Floor2_Building3({ mainPowerOn }) {
   return (
     <div className={`floor ${!mainPowerOn ? 'no-power' : ''}`}>
-      <div className="floor-header">Floor 2 - Building 3</div>
+      <div className="floor-header">Level 2</div>
       <div className="rooms-container">
         <Room2A_Floor2_Building3 mainPowerOn={mainPowerOn} />
         <Room2B_Floor2_Building3 mainPowerOn={mainPowerOn} />
@@ -68,7 +75,7 @@ function Floor2_Building3({ mainPowerOn }) {
 function Floor3_Building3({ mainPowerOn }) {
   return (
     <div className={`floor ${!mainPowerOn ? 'no-power' : ''}`}>
-      <div className="floor-header">Floor 3 - Building 3</div>
+      <div className="floor-header">Level 3</div>
       <div className="rooms-container">
         <Room3A_Floor3_Building3 mainPowerOn={mainPowerOn} />
         <Room3B_Floor3_Building3 mainPowerOn={mainPowerOn} />
@@ -96,7 +103,7 @@ function Room1A_Floor1_Building3({ mainPowerOn }) {
   return (
     <div className="room">
       <div className="room-header">
-        Room 1A <span style={{ color: '#8b5cf6', fontWeight: '700' }}>^</span>
+        Drax <span style={{ color: '#8b5cf6', fontWeight: '700' }}>^</span>
       </div>
       <div
         ref={bulbRef}
@@ -155,7 +162,7 @@ function Room1B_Floor1_Building3({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
   return (
     <div className="room">
-      <div className="room-header">Room 1B</div>
+      <div className="room-header">She-Hulk</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
@@ -169,7 +176,7 @@ function Room1C_Floor1_Building3({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
   return (
     <div className="room">
-      <div className="room-header">Room 1C</div>
+      <div className="room-header">Ms. Marvel</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
@@ -181,14 +188,30 @@ function Room1C_Floor1_Building3({ mainPowerOn }) {
 
 function Room2A_Floor2_Building3({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
+  const lit = lightOn && mainPowerOn
+
+  // Custom hook: speech and the bubble text live in useGrootVoice.
+  const { line, speak } = useGrootVoice(lit)
+
+  const handleToggle = () => {
+    if (!lightOn) speak()
+    setLightOn(!lightOn)
+  }
+
   return (
     <div className="room">
-      <div className="room-header">Room 2A</div>
-      <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
-      <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
+      <div className="room-header">
+        Groot <span style={{ color: '#f0a35e', fontWeight: '700' }}>~</span>
+      </div>
+      <div className={`bulb ${lit ? 'on' : 'off'}`}>
+        LIGHT
+        {line && <span className="groot-says">{line}</span>}
+      </div>
+      <button className="room-button" onClick={handleToggle} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
       </button>
-      <div className="room-status">{lightOn && mainPowerOn ? 'Light ON' : 'Light OFF'}</div>
+      <div className="hook-hint">{'const { line, speak } = useGrootVoice(lit)'}</div>
+      <div className="room-status">{lit ? 'Light ON' : 'Light OFF'}</div>
     </div>
   )
 }
@@ -207,7 +230,7 @@ function Room2B_Floor2_Building3({ mainPowerOn }) {
   return (
     <div className="room">
       <div className="room-header">
-        Room 2B <span style={{ color: '#8b5cf6', fontWeight: '700' }}>^</span>
+        Mantis <span style={{ color: '#8b5cf6', fontWeight: '700' }}>^</span>
       </div>
       <div
         ref={bulbRef}
@@ -291,7 +314,7 @@ function Room2C_Floor2_Building3({ mainPowerOn }) {
 
   return (
     <div className="room">
-      <div className="room-header">Room 2C</div>
+      <div className="room-header">Nebula</div>
       <div
         className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}
         style={showColor ? { background: color } : undefined}
@@ -337,14 +360,35 @@ function Room2C_Floor2_Building3({ mainPowerOn }) {
 
 function Room3A_Floor3_Building3({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
+  const lit = lightOn && mainPowerOn
+
+  // Custom hook: all the audio code lives in useMixtape.
+  // It stops the music by itself when `lit` turns false.
+  const { playing, play } = useMixtape(lit)
+
+  const handleToggle = () => {
+    if (!lightOn) play() // sound must start inside a click
+    setLightOn(!lightOn)
+  }
+
   return (
     <div className="room">
-      <div className="room-header">Room 3A</div>
-      <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
-      <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
+      <div className="room-header">
+        Star-Lord <span style={{ color: '#f0a35e', fontWeight: '700' }}>~</span>
+      </div>
+      <div className={`bulb ${lit ? 'on' : 'off'}`}>
+        LIGHT
+        {playing && (
+          <span className="equalizer" aria-hidden="true">
+            <i /><i /><i /><i /><i />
+          </span>
+        )}
+      </div>
+      <button className="room-button" onClick={handleToggle} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
       </button>
-      <div className="room-status">{lightOn && mainPowerOn ? 'Light ON' : 'Light OFF'}</div>
+      <div className="hook-hint">{'const { playing, play } = useMixtape(lit)'}</div>
+      <div className="room-status">{playing ? 'Now playing: Come and Get Your Love' : lit ? 'Light ON' : 'Light OFF'}</div>
     </div>
   )
 }
@@ -353,7 +397,7 @@ function Room3B_Floor3_Building3({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
   return (
     <div className="room">
-      <div className="room-header">Room 3B</div>
+      <div className="room-header">Gamora</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
@@ -379,7 +423,7 @@ function Room3C_Floor3_Building3({ mainPowerOn }) {
   return (
     <div ref={roomRef} className="room">
       <div className="room-header">
-        Room 3C <span style={{ color: '#8b5cf6', fontWeight: '700' }}>^</span>
+        Rocket <span style={{ color: '#8b5cf6', fontWeight: '700' }}>^</span>
       </div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
         LIGHT

@@ -2,13 +2,15 @@ import { useState } from 'react'
 import Building1 from './Building1'
 import Building2 from './Building2'
 import Building3 from './Building3'
+import Sparks from './Sparks'
+import AvengersLogo from './AvengersLogo'
 // Day 2 versions (Sai's refactor), ready to swap in:
 // import Building1Refactor from './building1_refactor'
 // import RoutingDemo from './routing'
 
 function App() {
   const [mainPowerOn, setMainPowerOn] = useState(true)
-  // One breaker per building, between the main breaker and the rooms.
+  // One breaker per tower section (a Building component), between the main breaker and the rooms.
   const [buildingPower, setBuildingPower] = useState({ 1: true, 2: true, 3: true })
 
   const toggleBuilding = (n) =>
@@ -23,9 +25,9 @@ function App() {
       <header className="app-header">
         <div className="app-title">
           <p className="eyebrow">Day 1 · Prop drilling</p>
-          <h1>Building Power Management</h1>
+          <h1>Avengers Tower Power</h1>
           <p className="subtitle">
-            One main switch and a breaker per building power 9 floors and 27 rooms.
+            One main switch and a breaker per team section power 9 levels and 27 hero rooms.
             Every room receives <code>mainPowerOn</code> as a prop, passed down by hand.
           </p>
         </div>
@@ -41,6 +43,7 @@ function App() {
             aria-pressed={mainPowerOn}
             aria-label="Main power"
           >
+            <Sparks key={String(mainPowerOn)} size={1.4} />
             <span className="lever" />
           </button>
           <span className="breaker-mark">OFF</span>
@@ -55,6 +58,13 @@ function App() {
         </div>
       </div>
 
+      <section className="avengers-tower">
+        <div className="tower-crown">
+          <AvengersLogo lit={mainPowerOn} />
+          <h2 className="tower-name">Avengers Tower</h2>
+        </div>
+
+      {/* Sections are written 1, 2, 3; CSS stacks Avengers Prime on top. */}
       <main className="buildings-container">
         <Building1
           mainPowerOn={mainPowerOn}
@@ -72,6 +82,8 @@ function App() {
           onToggleBuilding={() => toggleBuilding(3)}
         />
       </main>
+        <div className="tower-base" aria-hidden="true" />
+      </section>
 
       <footer className="power-meter">
         <span className="meter-dot" />
@@ -81,9 +93,27 @@ function App() {
         <span className="power-warning">
           {!mainPowerOn
             ? 'Main breaker is off: every room is disabled'
-            : `${liveBuildings} of 3 buildings receiving power`}
+            : `${liveBuildings} of 3 sections receiving power`}
         </span>
       </footer>
+
+      <section className="credits" aria-label="Credits">
+        <h2>Credits</h2>
+        <dl>
+          <dt>Characters</dt>
+          <dd>Avengers, Guardians of the Galaxy and all character names belong to Marvel. Fan-made teaching demo, not affiliated with or endorsed by Marvel or Disney.</dd>
+          <dt>Music</dt>
+          <dd>"Come and Get Your Love" by Redbone (1974), 30 second clip, played in Star-Lord's room.</dd>
+          <dt>Voice</dt>
+          <dd>"I am Groot" clip, played in Groot's room.</dd>
+          <dt>Icons</dt>
+          <dd>Avengers, Iron Man, Captain America and S.H.I.E.L.D. icons from SVG Repo, Modern UI Icons by Templarian, public domain.</dd>
+          <dt>Fonts</dt>
+          <dd>Neonderthaw, Inter and JetBrains Mono, from Google Fonts (SIL Open Font License).</dd>
+          <dt>Built for</dt>
+          <dd>React Day 1 (prop drilling) and Day 2 (hooks) intern sessions.</dd>
+        </dl>
+      </section>
     </div>
   )
 }

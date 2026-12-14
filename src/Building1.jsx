@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import Sparks from './Sparks'
 
 export function Building1({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
   // Power reaches this building's rooms only if the main breaker
@@ -8,7 +9,7 @@ export function Building1({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
   return (
     <div className={`building ${!powerOn ? 'no-power' : ''}`}>
       <div className="building-header">
-        <h2>Central Perk</h2>
+        <h2>New Avengers</h2>
         <p style={{ fontSize: '12px', opacity: 0.8 }}>
           {powerOn ? 'Power Available' : 'No Power'}
         </p>
@@ -21,15 +22,16 @@ export function Building1({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
           onClick={onToggleBuilding}
           aria-pressed={buildingPowerOn}
         >
+          <Sparks key={String(buildingPowerOn)} />
           <span className="building-breaker-track"><span className="building-breaker-knob" /></span>
-          B1 breaker {buildingPowerOn ? 'ON' : 'OFF'}
+          Section breaker {buildingPowerOn ? 'ON' : 'OFF'}
         </button>
       </div>
 
       {!mainPowerOn ? (
-        <div className="no-power-warning">MAIN POWER OFF - All buildings disabled</div>
+        <div className="no-power-warning">MAIN POWER OFF - The whole tower is dark</div>
       ) : !buildingPowerOn ? (
-        <div className="no-power-warning">B1 BREAKER OFF - Only this building is dark</div>
+        <div className="no-power-warning">SECTION BREAKER OFF - Only New Avengers is dark</div>
       ) : null}
 
       {/* FLOOR 1 - Building 1 */}
@@ -47,7 +49,7 @@ export function Building1({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
 function Floor1_Building1({ mainPowerOn }) {
   return (
     <div className={`floor ${!mainPowerOn ? 'no-power' : ''}`}>
-      <div className="floor-header">Floor 1 - Building 1</div>
+      <div className="floor-header">Level 4</div>
 
       <div className="rooms-container">
         {/* Room 1A - Floor 1 - Building 1 */}
@@ -66,7 +68,7 @@ function Floor1_Building1({ mainPowerOn }) {
 function Floor2_Building1({ mainPowerOn }) {
   return (
     <div className={`floor ${!mainPowerOn ? 'no-power' : ''}`}>
-      <div className="floor-header">Floor 2 - Building 1</div>
+      <div className="floor-header">Level 5</div>
 
       <div className="rooms-container">
         {/* Room 2A - Floor 2 - Building 1 */}
@@ -85,7 +87,7 @@ function Floor2_Building1({ mainPowerOn }) {
 function Floor3_Building1({ mainPowerOn }) {
   return (
     <div className={`floor ${!mainPowerOn ? 'no-power' : ''}`}>
-      <div className="floor-header">Floor 3 - Building 1</div>
+      <div className="floor-header">Level 6</div>
 
       <div className="rooms-container">
         {/* Room 3A - Floor 3 - Building 1 */}
@@ -155,7 +157,7 @@ function Room1A_Floor1_Building1({ mainPowerOn }) {
       onMouseLeave={() => setSensorArmed(true)}
     >
       <div className="room-header">
-        Room 1A <span style={{ color: '#10b981', fontWeight: '700' }}>*</span>
+        Winter Soldier <span style={{ color: '#10b981', fontWeight: '700' }}>*</span>
       </div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
         LIGHT
@@ -193,7 +195,7 @@ function Room1B_Floor1_Building1({ mainPowerOn }) {
 
   return (
     <div className="room">
-      <div className="room-header">Room 1B</div>
+      <div className="room-header">War Machine</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
         LIGHT
       </div>
@@ -216,7 +218,7 @@ function Room1C_Floor1_Building1({ mainPowerOn }) {
 
   return (
     <div className="room">
-      <div className="room-header">Room 1C</div>
+      <div className="room-header">Shang-Chi</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
         LIGHT
       </div>
@@ -239,7 +241,7 @@ function Room2A_Floor2_Building1({ mainPowerOn }) {
 
   return (
     <div className="room">
-      <div className="room-header">Room 2A</div>
+      <div className="room-header">Ant-Man</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
         LIGHT
       </div>
@@ -311,7 +313,7 @@ function Room2B_Floor2_Building1({ mainPowerOn }) {
       onMouseLeave={() => setSensorArmed(true)}
     >
       <div className="room-header">
-        Room 2B <span style={{ color: '#10b981', fontWeight: '700' }}>*</span>
+        Wasp <span style={{ color: '#10b981', fontWeight: '700' }}>*</span>
       </div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
         LIGHT
@@ -349,7 +351,7 @@ function Room2C_Floor2_Building1({ mainPowerOn }) {
 
   return (
     <div className="room">
-      <div className="room-header">Room 2C</div>
+      <div className="room-header">Falcon</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
         LIGHT
       </div>
@@ -369,12 +371,24 @@ function Room2C_Floor2_Building1({ mainPowerOn }) {
 
 function Room3A_Floor3_Building1({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
+  // Easter egg: hovering the room casts a spell. Each new hover gets a new
+  // number, and that number is the Sparks key, so the burst replays every time.
+  const [casting, setCasting] = useState(false)
+  const [spells, setSpells] = useState(0)
+
+  const castSpell = () => {
+    if (!mainPowerOn) return
+    setCasting(true)
+    setSpells(n => n + 1)
+  }
 
   return (
-    <div className="room">
-      <div className="room-header">Room 3A</div>
-      <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
+    <div className="room" onMouseEnter={castSpell} onMouseLeave={() => setCasting(false)}>
+      <div className="room-header">Doctor Strange</div>
+      <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'} ${casting && mainPowerOn ? 'casting' : ''}`}>
         LIGHT
+        <span className="sling-ring" aria-hidden="true" />
+        {casting && mainPowerOn && <Sparks key={spells} tone="sparks-magic" />}
       </div>
       <button
         className="room-button"
@@ -395,7 +409,7 @@ function Room3B_Floor3_Building1({ mainPowerOn }) {
 
   return (
     <div className="room">
-      <div className="room-header">Room 3B</div>
+      <div className="room-header">Scarlet Witch</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
         LIGHT
       </div>
@@ -467,7 +481,7 @@ function Room3C_Floor3_Building1({ mainPowerOn }) {
       onMouseLeave={() => setSensorArmed(true)}
     >
       <div className="room-header">
-        Room 3C <span style={{ color: '#10b981', fontWeight: '700' }}>*</span>
+        Vision <span style={{ color: '#10b981', fontWeight: '700' }}>*</span>
       </div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>
         LIGHT

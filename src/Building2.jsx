@@ -1,4 +1,5 @@
 import { useState, useReducer } from 'react'
+import Sparks from './Sparks'
 
 function lightReducer(state, action) {
   switch (action.type) {
@@ -27,7 +28,7 @@ function Building2({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
   return (
     <div className={`building ${!powerOn ? 'no-power' : ''}`}>
       <div className="building-header">
-        <h2>Death Star</h2>
+        <h2>Avengers Prime</h2>
         <p style={{ fontSize: '12px', opacity: 0.8 }}>
           {powerOn ? 'Power Available' : 'No Power'}
         </p>
@@ -40,15 +41,16 @@ function Building2({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
           onClick={onToggleBuilding}
           aria-pressed={buildingPowerOn}
         >
+          <Sparks key={String(buildingPowerOn)} />
           <span className="building-breaker-track"><span className="building-breaker-knob" /></span>
-          B2 breaker {buildingPowerOn ? 'ON' : 'OFF'}
+          Section breaker {buildingPowerOn ? 'ON' : 'OFF'}
         </button>
       </div>
 
       {!mainPowerOn ? (
-        <div className="no-power-warning">MAIN POWER OFF - All buildings disabled</div>
+        <div className="no-power-warning">MAIN POWER OFF - The whole tower is dark</div>
       ) : !buildingPowerOn ? (
-        <div className="no-power-warning">B2 BREAKER OFF - Only this building is dark</div>
+        <div className="no-power-warning">SECTION BREAKER OFF - Only Avengers Prime is dark</div>
       ) : null}
 
       <Floor1_Building2 mainPowerOn={powerOn} />
@@ -61,7 +63,7 @@ function Building2({ mainPowerOn, buildingPowerOn, onToggleBuilding }) {
 function Floor1_Building2({ mainPowerOn }) {
   return (
     <div className={`floor ${!mainPowerOn ? 'no-power' : ''}`}>
-      <div className="floor-header">Floor 1 - Building 2</div>
+      <div className="floor-header">Level 7</div>
       <div className="rooms-container">
         <Room1A_Floor1_Building2 mainPowerOn={mainPowerOn} />
         <Room1B_Floor1_Building2 mainPowerOn={mainPowerOn} />
@@ -74,7 +76,7 @@ function Floor1_Building2({ mainPowerOn }) {
 function Floor2_Building2({ mainPowerOn }) {
   return (
     <div className={`floor ${!mainPowerOn ? 'no-power' : ''}`}>
-      <div className="floor-header">Floor 2 - Building 2</div>
+      <div className="floor-header">Level 8</div>
       <div className="rooms-container">
         <Room2A_Floor2_Building2 mainPowerOn={mainPowerOn} />
         <Room2B_Floor2_Building2 mainPowerOn={mainPowerOn} />
@@ -87,7 +89,7 @@ function Floor2_Building2({ mainPowerOn }) {
 function Floor3_Building2({ mainPowerOn }) {
   return (
     <div className={`floor ${!mainPowerOn ? 'no-power' : ''}`}>
-      <div className="floor-header">Floor 3 - Building 2</div>
+      <div className="floor-header">Level 9</div>
       <div className="rooms-container">
         <Room3A_Floor3_Building2 mainPowerOn={mainPowerOn} />
         <Room3B_Floor3_Building2 mainPowerOn={mainPowerOn} />
@@ -103,7 +105,7 @@ function Room1A_Floor1_Building2({ mainPowerOn }) {
   return (
     <div className="room">
       <div className="room-header">
-        Room 1A <span style={{ color: '#f59e0b', fontWeight: '700' }}>#</span>
+        Spider-Man <span style={{ color: '#f59e0b', fontWeight: '700' }}>#</span>
       </div>
       <div className={`bulb ${state.isOn && mainPowerOn ? 'on' : 'off'}`} style={{
         opacity: mainPowerOn ? state.brightness / 100 : 0.3
@@ -149,7 +151,7 @@ function Room1B_Floor1_Building2({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
   return (
     <div className="room">
-      <div className="room-header">Room 1B</div>
+      <div className="room-header">Black Panther</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
@@ -163,7 +165,7 @@ function Room1C_Floor1_Building2({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
   return (
     <div className="room">
-      <div className="room-header">Room 1C</div>
+      <div className="room-header">Captain Marvel</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
@@ -177,7 +179,7 @@ function Room2A_Floor2_Building2({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
   return (
     <div className="room">
-      <div className="room-header">Room 2A</div>
+      <div className="room-header">Hulk</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
@@ -193,7 +195,7 @@ function Room2B_Floor2_Building2({ mainPowerOn }) {
   return (
     <div className="room">
       <div className="room-header">
-        Room 2B <span style={{ color: '#f59e0b', fontWeight: '700' }}>#</span>
+        Black Widow <span style={{ color: '#f59e0b', fontWeight: '700' }}>#</span>
       </div>
       <div className={`bulb ${state.isOn && mainPowerOn ? 'on' : 'off'}`} style={{
         opacity: mainPowerOn ? state.brightness / 100 : 0.3
@@ -239,7 +241,7 @@ function Room2C_Floor2_Building2({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
   return (
     <div className="room">
-      <div className="room-header">Room 2C</div>
+      <div className="room-header">Hawkeye</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
@@ -253,7 +255,7 @@ function Room3A_Floor3_Building2({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
   return (
     <div className="room">
-      <div className="room-header">Room 3A</div>
+      <div className="room-header">Iron Man</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
@@ -267,7 +269,7 @@ function Room3B_Floor3_Building2({ mainPowerOn }) {
   const [lightOn, setLightOn] = useState(false)
   return (
     <div className="room">
-      <div className="room-header">Room 3B</div>
+      <div className="room-header">Captain America</div>
       <div className={`bulb ${lightOn && mainPowerOn ? 'on' : 'off'}`}>LIGHT</div>
       <button className="room-button" onClick={() => setLightOn(!lightOn)} disabled={!mainPowerOn}>
         {lightOn ? 'Turn OFF' : 'Turn ON'}
@@ -283,7 +285,7 @@ function Room3C_Floor3_Building2({ mainPowerOn }) {
   return (
     <div className="room">
       <div className="room-header">
-        Room 3C <span style={{ color: '#f59e0b', fontWeight: '700' }}>#</span>
+        Thor <span style={{ color: '#f59e0b', fontWeight: '700' }}>#</span>
       </div>
       <div className={`bulb ${state.isOn && mainPowerOn ? 'on' : 'off'}`} style={{
         opacity: mainPowerOn ? state.brightness / 100 : 0.3
