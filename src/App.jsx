@@ -4,6 +4,8 @@ import Building2 from './Building2'
 import Building3 from './Building3'
 import Sparks from './Sparks'
 import AvengersLogo from './AvengersLogo'
+import Doom from './Doom'
+import { useDoom } from './context/DoomContext'
 // Day 2 versions (Sai's refactor), ready to swap in:
 // import Building1Refactor from './building1_refactor'
 // import RoutingDemo from './routing'
@@ -16,12 +18,15 @@ function App() {
   const toggleBuilding = (n) =>
     setBuildingPower(prev => ({ ...prev, [n]: !prev[n] }))
 
+  // Global state: App doesn't own Doom, it just reads him from the context.
+  const doom = useDoom()
+
   const liveBuildings = mainPowerOn
     ? Object.values(buildingPower).filter(Boolean).length
     : 0
 
   return (
-    <div className={`app ${mainPowerOn ? 'power-on' : 'power-off'}`}>
+    <div className={`app ${mainPowerOn ? 'power-on' : 'power-off'} ${doom.inside ? 'doom-inside' : ''}`}>
       <header className="app-header">
         <div className="app-title">
           <p className="eyebrow">Day 1 · Prop drilling</p>
@@ -59,9 +64,12 @@ function App() {
       </div>
 
       <section className="avengers-tower">
+        <Doom />
         <div className="tower-crown">
           <AvengersLogo lit={mainPowerOn} />
           <h2 className="tower-name">Avengers Tower</h2>
+          {/* Hidden until Doctor Doom's light is on (CSS :has, see App.css) */}
+          <p className="doomsday-banner">Doomsday</p>
         </div>
 
       {/* Sections are written 1, 2, 3; CSS stacks Avengers Prime on top. */}
@@ -101,7 +109,7 @@ function App() {
         <h2>Credits</h2>
         <dl>
           <dt>Characters</dt>
-          <dd>Avengers, Guardians of the Galaxy and all character names belong to Marvel. Fan-made teaching demo, not affiliated with or endorsed by Marvel or Disney.</dd>
+          <dd>Avengers, Guardians of the Galaxy, X-Men, Fantastic Four, Doctor Doom and all character names and images belong to Marvel. Fan-made teaching demo, not affiliated with or endorsed by Marvel or Disney.</dd>
           <dt>Music</dt>
           <dd>"Come and Get Your Love" by Redbone (1974), 30 second clip, played in Star-Lord's room.</dd>
           <dt>Voice</dt>

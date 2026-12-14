@@ -3,14 +3,15 @@ import { useState, useEffect, useRef } from 'react'
 /**
  * Custom hook: Groot's voice.
  *
- * speak() plays the "I am Groot" clip and puts a line in state for the
+ * Every time `lit` turns true (his switch, or power coming back after a
+ * breaker), he plays the "I am Groot" clip and shows the next line in the
  * speech bubble. When `lit` turns false the bubble clears and he goes quiet.
  *
  * @param {boolean} lit - Is the room's light on (and powered)?
- * @returns {{ line: string | null, speak: Function }}
+ * @returns {{ line: string | null }}
  *
  * @example
- * const { line, speak } = useGrootVoice(lightOn && mainPowerOn)
+ * const { line } = useGrootVoice(lightOn && mainPowerOn)
  */
 const CLIP = '/sounds/i_am_groot.mp3'
 const LINES = ['I am Groot.', 'I am Groot!', 'I am Groot?', 'We are Groot.']
@@ -23,23 +24,23 @@ function useGrootVoice(lit) {
   const audioRef = useRef(null)
   const turnRef = useRef(0)
 
-  const speak = () => {
-    if (!audioRef.current) audioRef.current = new Audio(CLIP)
-    audioRef.current.currentTime = 0
-    audioRef.current.play().catch(() => {})
+  useEffect(() => {
+    if (!lit) return
+
+    const audio = audioRef.current ?? (audioRef.current = new Audio(CLIP))
+    audio.currentTime = 0
+    audio.play().catch(() => {})
     setLine(LINES[turnRef.current % LINES.length])
     turnRef.current += 1
-  }
 
-  // Light went out: clear the bubble and stop mid-sentence.
-  useEffect(() => {
-    if (!lit) {
+    // Light off or breaker off: clear the bubble and stop mid-sentence.
+    return () => {
+      audio.pause()
       setLine(null)
-      audioRef.current?.pause()
     }
   }, [lit])
 
-  return { line, speak }
+  return { line }
 }
 
 export default useGrootVoice
